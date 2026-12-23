@@ -1,72 +1,108 @@
 # Pharmaceutical Regulatory Intelligence Platform
 
-A centralized SaaS platform to track, summarize, and query global pharmaceutical regulatory updates from FDA, CDSCO, EMA, and more.
+A centralized SaaS platform for tracking, summarizing, and querying global pharmaceutical regulatory updates from authorities such as the FDA, CDSCO, and EMA.
 
 ## Features
-- **Data Aggregation**: Automated scraping from 6+ major authorities.
-- **AI-Powered Summaries**: "Beginner", "Professional", and "Legal" modes.
-- **RAG Chatbot**: Ask questions about specific regulations.
-- **Smart Notifications**: Alerts based on preference.
-- **Gamification**: Earn badges for staying updated.
+
+- **Data aggregation** from multiple regulatory authorities.
+- **AI-powered summaries** with Beginner, Professional, and Legal modes.
+- **RAG chatbot** for questions about regulatory updates.
+- **Smart notifications** based on user preferences.
+- **Gamification** with badges for staying updated.
 
 ## Tech Stack
-- **Backend**: FastAPI, PostgreSQL, SQLAlchemy, Pydantic
-- **Frontend**: Next.js (App Router), Tailwind CSS
-- **AI**: OpenAI/LLM Wrapper, FAISS (Vector Store)
-- **Deployment**: Docker Compose
 
-## Quick Start
+- **Backend:** FastAPI, SQLAlchemy, PostgreSQL (Docker) or SQLite (local default)
+- **Frontend:** Next.js (App Router), Tailwind CSS
+- **AI:** Groq API, FastEmbed
+- **Deployment:** Docker Compose with nginx
 
-### Prerequisites
-- Docker & Docker Compose
-- Node.js 18+ (if running locally without Docker)
-- Python 3.9+ (if running locally without Docker)
+## Prerequisites
 
-### Running with Docker (Recommended)
-1. Set up `.env` files:
-   - Backend: `backend/.env` (Copy from example or set `DATABASE_URL`, `SECRET_KEY`, `OPENAI_API_KEY`)
-   - Frontend: `frontend/.env.local`
+- Docker Desktop with Docker Compose, for the recommended setup
+- Python 3.11 or later and Node.js 20 or later, for local development
 
-2. Build and run:
-   ```bash
-   docker-compose up --build
-   ```
+## Quick Start with Docker
 
-3. Access the app:
-   - Frontend: [http://localhost:3000](http://localhost:3000)
-   - Backend API Docs: [http://localhost:8000/docs](http://localhost:8000/docs)
+From the repository root, build and start the services:
 
-### Local Development
-**Backend:**
 ```bash
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+docker compose up --build
 ```
 
-**Frontend:**
+Open the application at [http://localhost:9090](http://localhost:9090). Docker exposes nginx on host port **9090**; the frontend and backend run behind it. The API is available under `/api/`, and the FastAPI documentation is at [http://localhost:9090/docs](http://localhost:9090/docs). PostgreSQL is available only to the other Docker services and is not published on a host port.
+
+To stop the services, run:
+
+```bash
+docker compose down
+```
+
+## Local Development
+
+Run the backend and frontend in separate terminals.
+
+### Backend
+
+On Windows PowerShell:
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+On macOS or Linux:
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+The backend defaults to a local SQLite database at `backend/reg_db.sqlite3`. Set `GROQ_API_KEY` in `backend/.env` to enable AI features.
+
+### Frontend
+
+In a second terminal:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
+The Next.js development server listens on port **9090**. Set `NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1` in `frontend/.env.local` so the frontend connects directly to the local backend.
+
+Local URLs:
+
+- Frontend: [http://localhost:9090](http://localhost:9090)
+- Backend API: [http://localhost:8000/api/v1](http://localhost:8000/api/v1)
+- Backend API docs: [http://localhost:8000/docs](http://localhost:8000/docs)
+
 ## Project Structure
-```
-/backend
-  /app
-    /api        # Routes
-    /core       # Config, Security
-    /db         # Database Session
-    /models     # Database Models
-    /schemas    # Pydantic Models
-    /services   # AI, RAG, Notification Logic
-    /scrapers   # Data Ingestion
-/frontend
-  /src
-    /app        # Next.js Pages
-    /components # React Components
+
+```text
+backend/
+  app/
+    api/        # API routes
+    core/       # Configuration and security
+    db/         # Database setup and sessions
+    models/     # SQLAlchemy models
+    schemas/    # Pydantic schemas
+    services/   # AI, RAG, and notification logic
+    scrapers/   # Regulatory data ingestion
+frontend/
+  src/
+    app/        # Next.js pages and routes
+    components/ # Shared React components
+nginx/          # Reverse-proxy configuration
 ```
 
 ## Legal Disclaimer
+
 This platform is an independent regulatory intelligence tool and is not affiliated with any regulatory authority.
